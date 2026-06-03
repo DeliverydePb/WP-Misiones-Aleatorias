@@ -29,6 +29,16 @@
 
 	function establecerFecha() {
 		
+		let fecha={
+        	diaNumero:"",
+        	anio:"",
+        	mes:"",
+			mesNombre:"",
+        	dia:"",
+        	hora:"",
+        	minuto:""
+    	}
+
         fecha.diaNumero = aleatorioEntre(0,851,0);
         let tiempo = new Date(1939, 8, 1); 
         tiempo.setDate(tiempo.getDate() + fecha.diaNumero);
@@ -53,17 +63,37 @@
         fecha.anio = tiempo.getFullYear();
 		fecha.hora = String(aleatorioEntre(0,23,0)).padStart(2, '0');
 		fecha.minuto = String(aleatorioEntre(0,59,0)).padStart(2, '0');
+
+		return fecha;
     }
 
 	function establecerOceano(){
+
+		let oceano={
+        	numero:"",
+        	nombre:"",
+        	lat:"",
+       		lon:""
+    	}
+
 		oceano.numero=aleatorioEntre(0,3,0);
 		if (oceano.numero==0) {oceano.nombre = "Mar del Norte"; oceano.lat = 56.45; oceano.lon = -3.10;}
 		if (oceano.numero==1) {oceano.nombre = "Mar Baltico"; oceano.lat = 55.71; oceano.lon = 18.60;}
 		if (oceano.numero==2) {oceano.nombre = "Mar de Noruega"; oceano.lat = 67.24; oceano.lon = -2.73;}
 		if (oceano.numero==3) {oceano.nombre = "Golfo de Vizcaya"; oceano.lat = 45.47; oceano.lon = -5.57;}
+
+		return oceano;
 	}
 
 	async function consultaClima(fecha, oceano) {
+
+		let clima={
+			vientoVelocidad:"",
+			vientoDireccion:"",
+			niebla:"0.0",
+			amanecer:"",
+			atardecer:""
+		}
 
 		// Formateamos la hora para que tenga dos digitos 
 		let horaMision = fecha.hora; 
@@ -94,12 +124,52 @@
         clima.amanecer = salidaSolISO.split("T")[1];
         clima.atardecer = puestaSolISO.split("T")[1];
 
-        console.log("¡Clima real cargado con éxito!", clima);
-		console.log("Buscando esta hora exacta en la API:", horaEspecifica);
-		console.log("Índice encontrado:", indiceHora);
+		// Calulamos la temperatura de punto de rocío para determinar si hay niebla. Si el punto de rocío es igual o mayor a la temperatura, hay niebla.
+		// Si la diferencia entre la temperatura y el punto de rocío es menor o igual a este valor, consideramos que hay niebla.
+		// Si hay presipitacion, esto también contribuye a la formación de niebla, por lo que se toma el máximo entre la contribución de la temperatura/punto de rocío y la precipitación.
+		let temperatura = datosClimaticos.hourly.temperature_2m[indiceHora];
+		let puntoRocio = datosClimaticos.hourly.dew_point_2m[indiceHora];
+		let precipitacion = datosClimaticos.hourly.precipitation[indiceHora];
+
+		let limiteNiebla = 3;
+
+		// Si la temperatura y el punto de rocío están muy cerca (diferencia menor o igual a 5 grados), consideramos que hay niebla.
+		// Además, si hay precipitación, esto también contribuye a la formación de niebla, por lo que se toma el máximo entre la contribución de
+		// la temperatura/punto de rocío y la precipitación.
+
+		if (limiteNiebla <= temperatura - puntoRocio) {
+			clima.niebla = Math.max(Math.min(precipitacion / 100, 1.0), 0.0);
+		} else {
+			clima.niebla = Math.max((temperatura - puntoRocio) / limiteNiebla, Math.max(Math.min(precipitacion / 100, 1.0), 0.0));
+		}
+
+		clima.niebla = Math.round(clima.niebla * 10) / 10; // Redondeamos a un decimal para que sea más legible
+
+        console.log("Viento Velocidad", clima.vientoVelocidad);
+        console.log("Viento Dirección", clima.vientoDireccion);
+		console.log("Temperatura", temperatura);
+		console.log("Punto de Rocío", puntoRocio);
+		console.log("Precipitación", precipitacion);
+        console.log("Niebla", clima.niebla);
+        console.log("Amanecer", clima.amanecer);
+        console.log("Atardecer", clima.atardecer);
+
+		return clima;
 	}
 
-	function genConv(fecha) {
+	function genConv(fecha, clima) {
+
+		let conv={
+			curso:"",
+  		    vel:"",
+   			mercantes:"",
+    	   	destro:"",
+        	corvet:"",
+        	sloop:"",
+			dist:"",
+        	cambRmb:"",
+        	sonar:""
+		}
 
 		//El curso del convoy se define aleatoriamente.
 		conv.curso = aleatorioEntre(0,359,0);
@@ -114,7 +184,7 @@
 		let barcos= ["HF4", "HF5", "HF6", "HF7", "HF8", "HF9", "HF10", "HF11", "HF12", "HF13", "HF14", "HF15", "HF16", "HF17", "HF18", "HF19", "HF24", "HF25", "HF26", "HF27", "HF28", "HF29", "HF30", "HF41", "HF42", "HF43", "HF44", "HF45", "HF46", "HT1", "HT2", "HT3", "HT4", "HT5", "HT6", "HT7", "HT8", "HT9", "HT10", "HT11", "HT12", "HT13", "HT14", "HT15", "HT16", "HT17", "HT18", "HT19", "HT20", "HT21", "HT22", "HT23", "HT24", "HT25", "HT26", "HT27", "HT28", "HT29", "HT30", "HT31", "HT32", "HT33", "HT34", "HT35", "LM1", "LM19", "LM20", "LM21", "LM22", "LM23", "LM24", "LM25", "LM26", "LM27", "LM28", "LM29", "LM30", "LM31", "LM32", "LM33", "LM33", "LM34", "LM35", "LM36", "LM37", "MT1", "MT2", "MT3", "MT4", "MT5", "MT6", "MT7", "MT8", "MT9", "MT10", "MT11", "MT12", "MT13", "MT14", "MT15", "MT16", "MT17", "MT18", "MT19", "MT20", "MT21", "MT22", "MT23", "MT24", "MT25", "MT26", "MT27", "MT28", "MT29", "MT30", "MT31", "MT32", "MT33", "MT34", "MT35", "PL1", "PL2", "PL3", "PL4", "PL5", "HF1", "HF2", "HF3", "HF31", "HF32", "HF33", "HF34", "HF35", "HF36", "HF37", "HF38", "HF39", "HF40", "LM2", "LM3", "LM4", "LM5", "LM6", "LM7", "LM8", "LM9", "LM10", "LM11", "LM12", "LM13", "LM14", "LM15", "LM16", "LM17", "LM18", "RT1", "RT2", "RT3", "RT4", "RT5", "RT6", "RT7", "RT8", "RT9", "RT10"];
 		
 		conv.mercantes = extraerAleatorios(barcos,mercantesCant);
-		conv.mercantes = conv.mercantes.join(", ");
+		conv.mercantes = conv.mercantes.map(barco => `"${barco}"`).join(", ");
 		
 		// Cantidad de escoltas. Depende del período de la guerra y del tamaño del convoy.
 		// Según el tamaño del convoy la cantidad de escoltas se calcula como la cantidad de mercantes por un factor que representa la relacion entre escoltas/mercantes.
@@ -167,19 +237,28 @@
 		let probPorTamaño = 1 - (mercantesCant / 27);
 		let probPorEscolta = 1 - (factorEscoltasfin / factorEscoltasmax);
 		let probCamRumb = probPorTamaño + probPorEscolta - (probPorTamaño * probPorEscolta);
-		if (aleatorioEntre(0, 0.999, 3) < probCamRumb) { conv.cambRmb="Si"; }
-		else { conv.cambRmb="No"; }
+		if (aleatorioEntre(0, 0.999, 3) < probCamRumb) { conv.cambRmb="true"; }
+		else { conv.cambRmb="false"; }
 
 		//Definimos el estado de los sonares en funcion del viento reinante. Un oleaje fuerte evitaba el uso del ASDIC. Para el juego cualquier viento por encima de 7 impedirá el uso del ASDIC.
-		if(clima.vientoVelocidad < 7) { conv.sonar = "Si";}
-		else{conv.sonar = "No";}
+		if(clima.vientoVelocidad < 7) { conv.sonar = "true";}
+		else{conv.sonar = "false";}
+
+		return conv;
 	}
 	
 	function submarinos() {
 	
-	// La carga completa de torpedos del sub es de 14. Se establece el maximo de torpedos entre 4 y 14 de para simular un encuentro en mitad de una patrulla. Primero se establece el total y luego se eligen los tipo 1 aleatoriamente y los tipo 2 seran los suplementarios para llegar al total.
+	let sub={
+		tI:"",
+		tII:""
+	}
 	
+	// La carga completa de torpedos del sub es de 14. Se establece el maximo de torpedos entre 4 y 14 de para simular un encuentro en mitad de una patrulla. Primero se establece el total y luego se eligen los tipo 1 aleatoriamente y los tipo 2 seran los suplementarios para llegar al total.
 	let totalTorpedos = aleatorioEntre(4,14,0);
 	sub.TI = aleatorioEntre(0,totalTorpedos,0);
 	sub.TII = totalTorpedos-sub.TI;
+
+	return sub;
 	}
+

@@ -1,56 +1,27 @@
-    // --- VARIABLES GLOBALES ---
-	
-    let fecha={
-        diaNumero:"",
-        anio:"",
-        mes:"",
-		mesNombre:"",
-        dia:"",
-        hora:"",
-        minuto:""
+
+    // --- FUNCIÓN PRINCIPAL (Orquestadora) ---
+    async function ejecutarGeneracion() {
+
+        let fecha = establecerFecha();
+		let oceano = establecerOceano();
+		let clima = await consultaClima(fecha, oceano);
+		let conv = genConv(fecha, clima);
+        let sub = submarinos();
+
+        await generarMisionBeta(fecha, oceano, clima, conv, sub);
+        await construirYDescargarArchivo(fecha, oceano, clima, conv, sub);
     }
-
-    let oceano={
-        numero:"",
-        nombre:"",
-        lat:"",
-        lon:""
-    }
-
-	let clima={
-		vientoVelocidad:"",
-		vientoDireccion:"",
-		niebla:"",
-		amanecer:"",
-		atardecer:""
-	}
-
-	let conv={
-		curso:"",
-        vel:"",
-        mercantes:"",
-        destro:"",
-        corvet:"",
-        sloop:"",
-		dist:"",
-        cambRmb:"",
-        sonar:""
-	}
-	
-	let sub={
-		tI:"",
-		tII:""
-	}
 
     // Actualizar la interfaz visual de la página
-    function actualizarPantalla() {
-        document.getElementById("ui-cambio").innerText = conv.cambRmb;
-        document.getElementById("ui-sonares").innerText = conv.sonar;
+    function actualizarPantalla(rumbo, sonar) {
+        document.getElementById("ui-cambio").innerText = rumbo;
+        document.getElementById("ui-sonares").innerText = sonar;
     }
         
     // --- FUNCIÓN 2: Construir el texto y disparar la descarga ---
-    function construirYDescargarArchivo() {
-        // Combinamos la parte estática con nuestras variables globales
+    async function construirYDescargarArchivo(fecha, oceano, clima, conv, sub) {
+
+
         let contenidoTexto =`
 		
 // Mission file for the game Wolfpack. https://store.steampowered.com/app/490920/Wolfpack/ 
@@ -132,21 +103,135 @@ Utilice todos los medio a su alcance para evitar que lleguen a puerto.]) // This
         // Simular el clic y remover el enlace
         enlace.click();
         URL.revokeObjectURL(enlace.href);
+
+        actualizarPantalla(conv.cambRmb, conv.sonar);
     }
 
-    // --- FUNCIÓN PRINCIPAL (Orquestadora) ---
-    async function ejecutarGeneracion() {
-        establecerFecha();
-		establecerOceano();
-		await consultaClima(fecha, oceano);
-		genConv(fecha);
-		submarinos();
-        actualizarPantalla();
-        construirYDescargarArchivo();
-    }
+    async function generarMisionBeta(fecha, oceano, clima, conv, sub) {
 
-	function ajustarVolumen(valor) {
-		let video = document.getElementById("bg-video");
+    // Mision para la Beta
+    let textoParaCopiar = `{
+  "level": 1,
+  "difficulty": 0,
+  "levelStartTime": ${Number(fecha.hora)}.${Math.round(fecha.minuto*100/60)},
+  "mapOffsetX": 0.0,
+  "mapOffsetY": 0.0,
+  "Mission": {
+    "MetaData": {
+        "author": "Delivery de Pb",
+        "version": "Open Beta 2026.05.08a",
+        "missionTitle": "Mision Aleatoria",
+        "missionDescription": "Orden de Patrulla: ${fecha.dia} de ${fecha.mesNombre} de ${fecha.anio}\nDe: Befehlshaber der Unterseeboote\nAsunto: Órdenes de Operación\nKapitänleutnant:\n\nSu área de patrulla asignada será en el ${oceano.nombre}.\nObjetivo de la Misión:\nInterrupción y destrucción de convoyes aliados y buques mercantes solitarios que transiten por su área. Cada tonelada hundida contribuye directamente a la asfixia de la máquina de guerra enemiga.\nInteligencia Reciente:\nNuestra inteligencia indica un aumento en la actividad de convoyes. Se sospecha la mayor presencia de escoltas.\nTácticas y Prioridades:\nAtaque a Convoyes: La prioridad máxima es la intercepción y ataque a convoyes. Reporte contactos y este alerta a la coordinacion para la formacion de manadas de lobos.\nBuques Solitarios: Los buques solitarios que ofrezcan blancos fáciles deben ser atacados con el cañon de cubierta siempre que las condiciones lo permitan y no ponga en riesgo la seguridad del submarino.\nConservación de Torpedos: Administre sus torpedos. Priorice blancos de alto valor.\nInformes: Mantenga al BdU informado de su posición, estado y éxitos de manera regular.\nMeteorología: Se espera que las condiciones meteorológicas en su área de patrulla sean variables, con periodos de mar gruesa.\nAmanecer: ${clima.amanecer}\nAtardecer: ${clima.atardecer}\nConfío en su experiencia y determinación, Kapitänleutnant. Que la fortuna lo acompañe. La Patria espera resultados.",
+        "workshopDescription": "",
+        "objectives": "",
+        "victoryMessage": "Felicitaciones, ha logrado hundir al menos un barco.",
+        "defeatMessage": "Ha abandonado la mision antes de lograr el objetivo.",
+        "abortMessage": "Ataque Finalizado",
+        "objectiveVisibility": 2,
+		"seed": 0,
+        "languages": [
+            23
+        ],
+        "forceManualNavigation": false,
+        "forceRealMorse": false
+    },
+
+    "location": {
+        "day": ${fecha.diaNumero},
+        "time": 0.0,
+        "location": ${oceano.numero},
+        "aob": [
+            -1,
+            -1,
+            -1,
+            -1
+        ]
+    },
+
+    "weather": {
+        "windSpeed": ${clima.vientoVelocidad},
+        "windDirection": ${clima.vientoDireccion},
+        "fog": ${clima.niebla},
+    },
+
+    "difficulty": {
+        "enableBots": true,
+        "enableQuickEncounter": false,
+        "enableAutomaticRadio": true,
+        "enableRealisticAttenuation": true,
+        "enableFriendlyFire": true,
+        "enableRealisticTorpedoReload": false,
+        "enableFaultyTorpedoes": false,
+        "enableLimitedTorpedoAccuracy": true,
+        "enableTorpedoTriggerDependsOnAngle": true,
+        "enableAutomaticNavigation": true,
+        "enableConvoyChangesDirection": ${conv.cambRmb},
+        "enableEscortsAlwaysPing": ${conv.sonar},
+        "enableAutomaticEngineGovernment": true,
+        "chaseTime": 3,
+        "objectiveDisplayMode": 2
+    },
+
+    "objectives": {
+        "tonnageGoal": 0.0,
+        "timeLimit": 0.0,
+        "beingDiscoveredFailsMission": false
+    },
+
+    "targets": {
+        "targets": [
+            "",
+            ""
+        ],
+		
+        "antiTargets": [
+            ""
+        ],
+		
+        "merchants": [${conv.mercantes}],
+		
+        "convoyCourse": ${conv.curso},
+        "convoySpeed": ${conv.vel},
+        "convoySpawnDistance": ${conv.dist},
+        "destroyerCount": ${conv.destro},
+        "corvetteCount": ${conv.corvet},
+        "sloopCount": ${conv.sloop}
+    },
+
+    "orders": {
+        "orders": [
+		{
+          "$type": "Wolfpack.Mission.TimedOrder, Assembly-CSharp",
+          "Trigger": 0,
+          "SendTime": 42.0,
+          "Title": "Timed Order",
+          "Content": "${fecha.dia}/${fecha.mes}/${fecha.anio}\nDe BdU para todos los submarinos del area.\nSe ha detectado un convoy en zona de patrulla.\nUtilice todos los medio a su alcance para evitar que lleguen a puerto."
+        }
+        ]
+    },
+	
+    "Equipment": {
+      "Type1TorpedoCount": ${sub.TI},
+      "Type2TorpedoCount": ${sub.TII}
+    }
+	
+    },
+  "Mode": 1,
+  "CurrentDate": "${fecha.anio}-${fecha.mes}-${fecha.dia}T${fecha.hora}:${fecha.minuto}:00"
+    }
+  `;
+    
+    try {
+        await navigator.clipboard.writeText(textoParaCopiar);
+        console.log("Texto copiado con éxito.");
+    } catch (err) {
+        console.error("Error al copiar: ", err);
+    }
+}
+
+
+    function ajustarVolumen(valor) {
+	let video = document.getElementById("bg-video");
 		let icono = document.getElementById("icono-volumen");
     
 		// Cambiamos el volumen del video (va de 0.0 a 1.0)
