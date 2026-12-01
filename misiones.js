@@ -83,7 +83,7 @@
                 enableAutomaticEngineGovernment: false,
                 chaseTime: 1,
                 objectiveDisplayMode: 0,
-                lockedOptions: 8
+                lockedOptions: -1
             },
 
             objectives: {
