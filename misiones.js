@@ -72,7 +72,7 @@
                 enableQuickEncounter: false,
                 enableAutomaticRadio: dificultad.enableAutomaticRadio,
                 enableRealisticAttenuation: true,
-                enableFriendlyFire: false,
+                enableFriendlyFire: true,
                 enableRealisticTorpedoReload: true,
                 enableFaultyTorpedoes: dificultad.enableFaultyTorpedoes,
                 enableLimitedTorpedoAccuracy: true,
