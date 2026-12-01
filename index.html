@@ -1,165 +1,428 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wolfpack - Generador de Misiones</title>
     <style>
-        body {
-            font-family: 'Courier New', Courier, monospace;
-            background-color: #1a1a1a;
-            color: #dcdcdc;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
+        :root {
+            --color-fondo-panel: rgba(32, 47, 59, 0.94);
+            --color-borde: #526879;
+            --color-texto: #d8e1e8;
+            --color-acento: #526f85;
+            --color-acento-hover: #6b879b;
         }
+
+        body {
+            font-family: 'DIN 1451 Mittelschrift', 'DIN 1451', 'Bahnschrift', Arial, sans-serif;
+            font-weight: 400;
+            background-color: #182630;
+            color: var(--color-texto);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px clamp(24px, 8vw, 120px) 24px 24px;
+            box-sizing: border-box;
+        }
+
         .container {
-            background-color: #262626;
+            position: relative;
+            z-index: 1;
+            background-color: var(--color-fondo-panel);
             padding: 30px;
             border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            border: 1px solid #333;
-            width: 400px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+            border: 1px solid var(--color-borde);
+            width: min(400px, 100%);
+            box-sizing: border-box;
         }
+
         h2 {
             text-align: center;
-            color: #af3a3a;
-            margin-bottom: 25px;
+            color: #b7c8d5;
+            margin: 0 0 25px;
             text-transform: uppercase;
             letter-spacing: 2px;
+            font-weight: 400;
         }
-        .campo {
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 16px;
+
+        .tipos-mision {
+            display: grid;
+            gap: 12px;
         }
-        .campo span {
-            font-weight: bold;
-        }
-        .valor {
-            background-color: #111;
-            padding: 5px 10px;
-            border-radius: 4px;
-            min-width: 50px;
-            text-align: center;
-            border: 1px solid #444;
-        }
+
         .btn-generar {
             width: 100%;
-            background-color: #af3a3a;
-            color: white;
-            border: none;
+            background-color: var(--color-acento);
+            color: #f0f4f7;
+            border: 1px solid #7890a2;
             padding: 12px;
             font-size: 16px;
             font-family: inherit;
-            font-weight: bold;
+            font-weight: 400;
             cursor: pointer;
             border-radius: 4px;
-            margin-bottom: 20px;
+            transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+        }
+
+        .btn-generar:hover,
+        .btn-generar[aria-pressed="true"] {
+            background-color: var(--color-acento-hover);
+        }
+
+        .btn-generar[aria-pressed="true"] {
+            box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.45);
+            transform: translateY(2px);
+        }
+
+        .btn-generar:focus-visible {
+            outline: 2px solid #d8e5ee;
+            outline-offset: 3px;
+        }
+
+        #opciones-mision {
+            margin-top: 24px;
+        }
+
+        #opciones-mision[hidden] {
+            display: none;
+        }
+
+        #opciones-mision h3 {
+            margin: 0 0 16px;
+            color: #b7c8d5;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .opcion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .opcion[hidden] {
+            display: none;
+        }
+
+        .interruptor {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .interruptor input {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .interruptor-visual {
+            position: relative;
+            width: 42px;
+            height: 22px;
+            border-radius: 11px;
+            background: #52606a;
             transition: background 0.2s;
         }
-        .btn-generar:hover {
-            background-color: #d14545;
-        }
-		
-		#bg-video {
-		position: fixed;
-		top: 50%;
-		left: 50%;
-		min-width: 100%;
-		min-height: 100%;
-		width: auto;
-		height: auto;
-		z-index: -2; /* Se posiciona detrás del contenedor principal */
-		transform: translate(-50%, -50%);
-		object-fit: cover;
-		opacity: 0.25; /* Bajamos la opacidad para que no moleste la lectura del panel */
-		}
-	
-		#contenedor-volumen {
-			position: fixed;
-			top: 20px;
-			right: 20px;
-			background-color: rgba(38, 38, 38, 0.85);
-			border: 1px solid #444;
-			padding: 6px 12px;
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			border-radius: 4px;
-			z-index: 10;
-		}
 
-		#control-volumen {
-			accent-color: #af3a3a; /* Usa el mismo color rojo de tus botones */
-			cursor: pointer;
-			width: 80px;
-			vertical-align: middle;
-		}
-		
-		.instrucciones {
-            margin-top: 20px;
-            padding-top: 15px;
-            border-top: 1px dashed #444;
+        .interruptor-visual::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e8eef2;
+            transition: transform 0.2s;
+        }
+
+        .interruptor input:checked+.interruptor-visual {
+            background: #66869d;
+        }
+
+        .interruptor input:checked+.interruptor-visual::after {
+            transform: translateX(20px);
+        }
+
+        .interruptor input:focus-visible+.interruptor-visual {
+            outline: 2px solid #d8e5ee;
+            outline-offset: 3px;
+        }
+
+        .estado-interruptor {
+            min-width: 22px;
             font-size: 12px;
-            color: #8a8a8a;
+        }
+
+        #mensaje {
+            margin: 18px 0 0;
+            color: var(--color-texto);
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        #mensaje:empty {
+            display: none;
+        }
+
+        #mensaje[role="alert"] {
+            color: #e0a6a6;
+        }
+
+        #bg-video {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background-color: #000;
+            object-fit: contain;
+            opacity: 0.25;
+        }
+
+        #subtitulos {
+            position: fixed;
+            left: 50%;
+            bottom: clamp(24px, 8vh, 80px);
+            z-index: 0;
+            max-width: min(80vw, 1000px);
+            padding: 6px 12px;
+            transform: translateX(-50%);
+            color: #fff;
+            background-color: rgba(0, 0, 0, 0.8);
+            font-size: clamp(16px, 2.2vw, 24px);
             line-height: 1.4;
-        }
-        .ruta {
-            background-color: #111;
-            padding: 6px;
-            border-radius: 4px;
-            font-family: monospace;
-            color: #af3a3a;
-            display: block;
-            margin-top: 6px;
-            word-break: break-all;
-            border: 1px solid #222;
             text-align: center;
+            text-shadow: 1px 1px 2px #000;
+            white-space: pre-line;
+            pointer-events: none;
         }
-		
+
+        #subtitulos:empty {
+            display: none;
+        }
+
+        #contenedor-volumen {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(32, 47, 59, 0.88);
+            border: 1px solid var(--color-borde);
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 4px;
+            z-index: 10;
+        }
+
+        #control-volumen {
+            accent-color: var(--color-acento-hover);
+            cursor: pointer;
+            width: 80px;
+            vertical-align: middle;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                justify-content: center;
+                padding: 76px 20px 24px;
+            }
+        }
     </style>
 </head>
+
 <body>
 
-<video id="bg-video" autoplay loop muted playsinline>
-    <source src="Stahlhaie.mp4" type="video/mp4">
-</video>
+    <video id="bg-video" autoplay loop muted playsinline>
+        <source src="Stahlhaie.mp4" type="video/mp4">
+    </video>
+    <div id="subtitulos"></div>
 
-<div id="contenedor-volumen">
-    <span id="icono-volumen">🔈</span>
-    <input type="range" id="control-volumen" min="0" max="1" step="0.05" value="0" oninput="ajustarVolumen(this.value)">
-</div>
-
-<div class="container">
-    <h2>24 Flotilla 'Geweih'<br>Generador de Misiones</h2>
-
-    <button class="btn-generar" onclick="ejecutarGeneracion()">Generar Misión</button> 
- 
-    <div class="campo">
-        <span>Cambio de dirección del convoy:</span>
-        <div id="ui-cambio" class="valor">-</div>
+    <div id="contenedor-volumen">
+        <span id="icono-volumen">🔈</span>
+        <input type="range" id="control-volumen" min="0" max="1" step="0.05" value="0"
+            oninput="ajustarVolumen(this.value)">
     </div>
-    
-    <div class="campo">
-        <span>Sonares Activos:</span>
-        <div id="ui-sonares" class="valor">-</div>
-    </div>
- 
-    <div class="instrucciones">
-        <span>Copiar el archivo descargado <strong>(LevelFile.txt)</strong> en:</span>
-        <span class="ruta">C:\Program Files (x86)\Steam\steamapps\workshop\content\490920\######\</span>
-    </div>
-</div>
- 
-</div>
 
-<script src="utilidades.js"></script>
-<script src="generador.js"></script>
+    <div class="container">
+        <h2>24 Flotilla 'Geweih'<br>Generador de Misiones</h2>
+
+        <div class="tipos-mision" role="group" aria-label="Tipo de misión">
+            <button class="btn-generar" type="button" data-eleccion="Escaramuza"
+                aria-pressed="false">Escaramuza</button>
+            <button class="btn-generar" type="button" data-eleccion="Mision Especial" aria-pressed="false">Misión
+                Especial</button>
+        </div>
+
+        <section id="opciones-mision" aria-labelledby="titulo-opciones" hidden>
+            <h3 id="titulo-opciones">Opciones de misión</h3>
+            <div class="opcion">
+                <label for="torp-def">Torpedos defectuosos</label>
+                <label class="interruptor">
+                    <input id="torp-def" type="checkbox">
+                    <span class="interruptor-visual" aria-hidden="true"></span>
+                    <span class="estado-interruptor">No</span>
+                </label>
+            </div>
+            <div class="opcion opcion-escaramuza">
+                <label for="auto-nav">Navegación Automática</label>
+                <label class="interruptor">
+                    <input id="auto-nav" type="checkbox">
+                    <span class="interruptor-visual" aria-hidden="true"></span>
+                    <span class="estado-interruptor">No</span>
+                </label>
+            </div>
+            <div class="opcion opcion-escaramuza">
+                <label for="radio">Radio Simplificada</label>
+                <label class="interruptor">
+                    <input id="radio" type="checkbox">
+                    <span class="interruptor-visual" aria-hidden="true"></span>
+                    <span class="estado-interruptor">No</span>
+                </label>
+            </div>
+            <button id="btn-generar-mision" class="btn-generar" type="button">Generar Misión</button>
+            <p id="mensaje" role="status" aria-live="polite"></p>
+        </section>
+    </div>
+
+    <script src="utilidades.js"></script>
+    <script src="misiones.js"></script>
+    <script src="m_aleatoria.js"></script>
+    <script src="m_HX65.js"></script>
+    <script src="m_HX72.js"></script>
+    <script src="m_HX79.js"></script>
+    <script src="m_HX97.js"></script>
+    <script src="m_OG69.js"></script>
+    <script src="m_SC7.js"></script>
+    <script>
+        const videoFondo = document.getElementById("bg-video");
+        const contenedorSubtitulos = document.getElementById("subtitulos");
+        const subtitulos = [
+            { inicio: 6.84, fin: 10.25, texto: "Nos mantenemos juntos" },
+            { inicio: 10.28, fin: 13.26, texto: "Nos mantenemos los unos a los otros" },
+            { inicio: 13.92, fin: 16.84, texto: "Nos mantenemos unos a otros" },
+            { inicio: 17.51, fin: 20.8, texto: "Nadie nos demora" },
+            { inicio: 20.99, fin: 24.21, texto: "Nos mantenemos en confianza" },
+            { inicio: 24.55, fin: 27.125, texto: "Nos mantenemos al lado, con firmeza" },
+            { inicio: 28.11, fin: 30.865, texto: "Y nos apegamos a las reglas" },
+            { inicio: 31.652, fin: 34.37, texto: "Cuando nos dejan hacer la reglas" },
+            { inicio: 34.51, fin: 37.77, texto: "Y el tiburón tiene lágrimas" },
+            { inicio: 38.11, fin: 41.63, texto: "Y le corren en la cara" },
+            { inicio: 41.63, fin: 45.201, texto: "Pero, el tiburón vive en el agua" },
+            { inicio: 45.201, fin: 48.598, texto: "Por lo que las lágrimas no se ven" },
+            { inicio: 49.401, fin: 52.738, texto: "Mantenemos el ritmo" },
+            { inicio: 53.001, fin: 56.058, texto: "Mantenemos nuestra palabra" },
+            { inicio: 56.601, fin: 60.018, texto: "Cuando alguien no nos puede seguir" },
+            { inicio: 60.121, fin: 63.5, texto: "Entonces lo esperamos de inmediato" },
+            { inicio: 64.12, fin: 66.455, texto: "Mantenemos los ojos abiertos" },
+            { inicio: 67.184, fin: 69.771, texto: "Nos mantenemos de nuestro brazo" },
+            { inicio: 70.544, fin: 73.948, texto: "Seis corazones que arden" },
+            { inicio: 73.948, fin: 77.555, texto: "El fuego los mantiene calientes" },
+            { inicio: 78.968, fin: 82.11, texto: "Y el tiburón tiene lágrimas" },
+            { inicio: 82.11, fin: 85.931, texto: "Y le corren en la cara" },
+            { inicio: 86.008, fin: 89.648, texto: "Pero, el tiburón vive en el agua" },
+            { inicio: 89.648, fin: 92.631, texto: "Por lo que las lágrimas no se ven" },
+            { inicio: 93.208, fin: 95.331, texto: "En las profundidades se está solo" },
+            { inicio: 95.84, fin: 100.072, texto: "Y muchas lágrimas fluyen allí" },
+            { inicio: 100.248, fin: 103.808, texto: "Y de ahí viene que el agua" },
+            { inicio: 103.808, fin: 107.756, texto: "En los mares es salada" },
+            { inicio: 150.667, fin: 153.955, texto: "Uno puede pensar de nosotros" },
+            { inicio: 153.955, fin: 157.607, texto: "Siempre lo que quiera, porque" },
+            { inicio: 157.607, fin: 161.69, texto: "Nos mantenemos resurtibles" },
+            { inicio: 161.69, fin: 164.26, texto: "Nunca permanecemos quietos" },
+            { inicio: 164.26, fin: 167.534, texto: "Y el tiburón tiene lágrimas" },
+            { inicio: 167.56, fin: 171.14, texto: "Y le corren en la cara" },
+            { inicio: 171.38, fin: 175.025, texto: "Pero, el tiburón vive en el agua" },
+            { inicio: 175.025, fin: 178.43, texto: "Por lo que las lágrimas no se ven" },
+            { inicio: 178.43, fin: 181.897, texto: "En las profundidades se está solo" },
+            { inicio: 181.897, fin: 185.58, texto: "Y muchas lágrimas fluyen allí" },
+            { inicio: 185.58, fin: 188.977, texto: "Y de ahí viene que el agua" },
+            { inicio: 189.124, fin: 192.891, texto: "En los mares es salada" },
+            { inicio: 192.891, fin: 195.87, texto: "Y el tiburón tiene lágrimas" },
+            { inicio: 195.87, fin: 199.784, texto: "Y le corren en la cara" },
+            { inicio: 199.784, fin: 203.404, texto: "Pero, el tiburón vive en el agua" },
+            { inicio: 203.404, fin: 207.39, texto: "Por lo que las lágrimas no se ven" }
+        ];
+        const actualizarSubtitulos = () => {
+            const subtituloActual = subtitulos.find(({ inicio, fin }) =>
+                videoFondo.currentTime >= inicio && videoFondo.currentTime < fin);
+            contenedorSubtitulos.textContent = subtituloActual ? subtituloActual.texto : "";
+        };
+        videoFondo.addEventListener("timeupdate", actualizarSubtitulos);
+        videoFondo.addEventListener("seeked", actualizarSubtitulos);
+
+        const botonesTipo = document.querySelectorAll("[data-eleccion]");
+        const opcionesMision = document.getElementById("opciones-mision");
+        const mensaje = document.getElementById("mensaje");
+        let eleccionActual = "";
+
+        botonesTipo.forEach((boton) => {
+            boton.addEventListener("click", () => {
+                eleccionActual = boton.dataset.eleccion;
+                botonesTipo.forEach((otroBoton) => {
+                    otroBoton.setAttribute("aria-pressed", String(otroBoton === boton));
+                });
+
+                document.querySelectorAll(".opcion-escaramuza").forEach((opcion) => {
+                    opcion.hidden = eleccionActual !== "Escaramuza";
+                });
+                opcionesMision.hidden = false;
+                mensaje.textContent = "";
+                mensaje.setAttribute("role", "status");
+            });
+        });
+
+        document.querySelectorAll(".interruptor input").forEach((interruptor) => {
+            interruptor.addEventListener("change", () => {
+                interruptor.parentElement.querySelector(".estado-interruptor").textContent =
+                    interruptor.checked ? "Sí" : "No";
+            });
+        });
+
+        document.getElementById("btn-generar-mision").addEventListener("click", async (evento) => {
+            const boton = evento.currentTarget;
+            const torpDef = document.getElementById("torp-def").checked;
+            const autoNav = eleccionActual === "Escaramuza" && document.getElementById("auto-nav").checked;
+            const radio = eleccionActual === "Escaramuza" && document.getElementById("radio").checked;
+
+            boton.disabled = true;
+            mensaje.textContent = "";
+            mensaje.setAttribute("role", "status");
+
+            try {
+                const mision = await ejecutarGeneracion(eleccionActual, torpDef, autoNav, radio);
+                if (typeof mision !== "string" || !mision.trim()) {
+                    throw new Error("La función de generación no devolvió una misión.");
+                }
+                await navigator.clipboard.writeText(mision);
+                mensaje.textContent = 'La misión está en el portapapeles.\nPara cargarla en el juego, presiona "Import mission from clipboard."';
+            } catch (error) {
+                mensaje.setAttribute("role", "alert");
+                const detalle = error instanceof Error ? error.message : String(error);
+                mensaje.textContent = `No se pudo generar o copiar la misión. ${detalle}`;
+            } finally {
+                boton.disabled = false;
+            }
+        });
+    </script>
 
 </body>
+
 </html>
