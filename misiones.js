@@ -1,6 +1,7 @@
 ﻿async function ejecutarGeneracion(eleccion, torpDef, autoNav, radio) {
-    const listaMisiones = [misionAleatoria, misionHX65, misionHX72, misionSC7, misionHX79, misionHX97, misionOG69];
-    const misionElegida = extraerAleatorios(listaMisiones, 1)[0];
+ //   const listaMisiones = [misionAleatoria, misionHX65, misionHX72, misionSC7, misionHX79, misionHX97, misionOG69];
+     const listaMisiones = [misionAleatoria];
+     const misionElegida = extraerAleatorios(listaMisiones, 1)[0];
     const datosMision = await misionElegida();
 
     if (eleccion === "Escaramuza") {
